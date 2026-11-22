@@ -1,0 +1,104 @@
+"""
+Central, easy-to-edit configuration for the Nifty 50 Monthly Mover Scanner pipeline.
+
+When NSE changes the Nifty 50 (semi-annual reviews, effective end-March and end-September),
+update the TICKERS list below: add/remove a (symbol, company name, sector) row.
+Symbols are NSE symbols; ".NS" is appended automatically for Yahoo Finance.
+"""
+from pathlib import Path
+
+# --------------------------------------------------------------------------------------
+# Universe — Nifty 50 constituents (as of 30 Sep 2026: BSE replaced WIPRO).
+# --------------------------------------------------------------------------------------
+TICKERS: list[tuple[str, str, str]] = [
+    ("ADANIENT", "Adani Enterprises", "Metals & Mining"),
+    ("ADANIPORTS", "Adani Ports & SEZ", "Services"),
+    ("APOLLOHOSP", "Apollo Hospitals", "Healthcare"),
+    ("ASIANPAINT", "Asian Paints", "Consumer Durables"),
+    ("AXISBANK", "Axis Bank", "Financial Services"),
+    ("BAJAJ-AUTO", "Bajaj Auto", "Automobile"),
+    ("BAJFINANCE", "Bajaj Finance", "Financial Services"),
+    ("BAJAJFINSV", "Bajaj Finserv", "Financial Services"),
+    ("BEL", "Bharat Electronics", "Capital Goods"),
+    ("BHARTIARTL", "Bharti Airtel", "Telecommunication"),
+    ("BSE", "BSE Ltd", "Financial Services"),
+    ("CIPLA", "Cipla", "Healthcare"),
+    ("COALINDIA", "Coal India", "Oil, Gas & Fuels"),
+    ("DRREDDY", "Dr. Reddy's Laboratories", "Healthcare"),
+    ("EICHERMOT", "Eicher Motors", "Automobile"),
+    ("ETERNAL", "Eternal", "Consumer Services"),
+    ("GRASIM", "Grasim Industries", "Construction Materials"),
+    ("HCLTECH", "HCL Technologies", "Information Technology"),
+    ("HDFCBANK", "HDFC Bank", "Financial Services"),
+    ("HDFCLIFE", "HDFC Life Insurance", "Financial Services"),
+    ("HINDALCO", "Hindalco Industries", "Metals & Mining"),
+    ("HINDUNILVR", "Hindustan Unilever", "FMCG"),
+    ("ICICIBANK", "ICICI Bank", "Financial Services"),
+    ("INDIGO", "InterGlobe Aviation", "Services"),
+    ("INFY", "Infosys", "Information Technology"),
+    ("ITC", "ITC", "FMCG"),
+    ("JIOFIN", "Jio Financial Services", "Financial Services"),
+    ("JSWSTEEL", "JSW Steel", "Metals & Mining"),
+    ("KOTAKBANK", "Kotak Mahindra Bank", "Financial Services"),
+    ("LT", "Larsen & Toubro", "Construction"),
+    ("M&M", "Mahindra & Mahindra", "Automobile"),
+    ("MARUTI", "Maruti Suzuki", "Automobile"),
+    ("MAXHEALTH", "Max Healthcare", "Healthcare"),
+    ("NESTLEIND", "Nestle India", "FMCG"),
+    ("NTPC", "NTPC", "Power"),
+    ("ONGC", "ONGC", "Oil, Gas & Fuels"),
+    ("POWERGRID", "Power Grid Corp", "Power"),
+    ("RELIANCE", "Reliance Industries", "Oil, Gas & Fuels"),
+    ("SBILIFE", "SBI Life Insurance", "Financial Services"),
+    ("SBIN", "State Bank of India", "Financial Services"),
+    ("SHRIRAMFIN", "Shriram Finance", "Financial Services"),
+    ("SUNPHARMA", "Sun Pharmaceutical", "Healthcare"),
+    ("TATACONSUM", "Tata Consumer Products", "FMCG"),
+    ("TATASTEEL", "Tata Steel", "Metals & Mining"),
+    ("TCS", "Tata Consultancy Services", "Information Technology"),
+    ("TECHM", "Tech Mahindra", "Information Technology"),
+    ("TITAN", "Titan Company", "Consumer Durables"),
+    ("TMPV", "Tata Motors Passenger Vehicles", "Automobile"),
+    ("TRENT", "Trent", "Consumer Services"),
+    ("ULTRACEMCO", "UltraTech Cement", "Construction Materials"),
+]
+
+INDEX_TICKER = "^NSEI"          # Nifty 50 index on Yahoo Finance
+YAHOO_SUFFIX = ".NS"            # NSE suffix on Yahoo Finance
+
+# --------------------------------------------------------------------------------------
+# Data
+# --------------------------------------------------------------------------------------
+HISTORY_YEARS = 10              # >= 3 required; more years = better seasonality & model
+MIN_ROWS = 260                  # skip a stock with less than ~1 year of data
+DOWNLOAD_RETRIES = 3
+CHART_DAYS = 260                # trading days of OHLC shipped to the stock page (~1 year)
+
+# NSE trading holidays (YYYY-MM-DD) used when counting trading days left in a month.
+# Optional: leaving this empty treats every weekday as a trading day (small error).
+NSE_HOLIDAYS: list[str] = []
+
+# --------------------------------------------------------------------------------------
+# Analysis
+# --------------------------------------------------------------------------------------
+MOVE_THRESHOLD = 0.02           # the +/-2% line, measured from the month's first close
+WALK_FORWARD_MONTHS = 36        # out-of-sample months used for validation + backtest
+MIN_TRAIN_ROWS = 5000           # don't fit a walk-forward model on less data than this
+LOGREG_C = 0.3                  # L2 regularisation strength (smaller = simpler model)
+
+# Weights of the -100..+100 signal score (they sum to 100 points).
+SCORE_WEIGHTS = {
+    "ml": 40,         # model edge: P(up) - P(down)
+    "trend_ma": 12,   # price vs 20/50/200 DMA
+    "trend_adx": 8,   # ADX-weighted directional movement
+    "rsi": 8,         # RSI momentum
+    "macd": 7,        # MACD histogram
+    "rs": 15,         # relative strength vs Nifty 50
+    "season": 10,     # seasonality of the current calendar month
+}
+
+# --------------------------------------------------------------------------------------
+# Output
+# --------------------------------------------------------------------------------------
+ROOT = Path(__file__).resolve().parent.parent
+OUTPUT_DIR = ROOT / "public" / "data"
