@@ -123,6 +123,13 @@ export interface Factor {
   detail: string;
 }
 
+export interface Indicators {
+  rsi14: Num; macd: Num; macd_signal: Num; macd_hist: Num;
+  sma20: Num; sma50: Num; sma200: Num; bb_up: Num; bb_low: Num; bb_pctb: Num;
+  atr14: Num; atr_pct: Num; adx: Num; plus_di: Num; minus_di: Num; vol_ratio: Num;
+  high52: Num; low52: Num; dist_high52: Num; dist_low52: Num; days_left: number;
+}
+
 export interface StockDetail {
   symbol: string;
   slug: string;
@@ -145,7 +152,7 @@ export interface StockDetail {
     factors: Factor[];
   };
   model_drivers: { feature: string; label: string; value: Num; contribution: number }[];
-  indicators: Record<string, Num> & { days_left: number };
+  indicators: Indicators;
   relative_strength: Record<"1m" | "3m" | "6m" | "ret_1m" | "ret_3m" | "ret_6m", Num>;
   monthly: {
     n_months: number;
