@@ -41,6 +41,22 @@ function MoverCard({ s, side, rank }: { s: StockRow; side: "bull" | "bear"; rank
         <span>◆ {prob(s.p_flat)}</span>
         <span>▲ {prob(s.p_up)}</span>
       </div>
+      {side === "bull" && s.trade_plan && (
+        <dl className="num mt-3 grid grid-cols-3 gap-1 rounded-md bg-surface p-2 text-center text-[11px]">
+          <div>
+            <dt className="text-muted-foreground">Entry</dt>
+            <dd>{price(s.trade_plan.entry)}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Stop</dt>
+            <dd className="text-bear">{price(s.trade_plan.stop)}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Target 1</dt>
+            <dd className="text-bull">{price(s.trade_plan.target1)}</dd>
+          </div>
+        </dl>
+      )}
       <div className="mt-3 flex items-center justify-between gap-2">
         <SignalBadge label={s.label} />
         <span className="text-[11px] text-muted-foreground">{s.confidence_label} conf.</span>

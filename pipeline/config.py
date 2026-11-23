@@ -97,6 +97,15 @@ SCORE_WEIGHTS = {
     "season": 10,     # seasonality of the current calendar month
 }
 
+# ATR trade plan for Bullish / Strong Bullish stocks (multiples of ATR(14)).
+# Entry = last close; a "buy on dip" zone extends ENTRY_DIP below it.
+TRADE_PLAN = {
+    "entry_dip_atr": 0.5,   # better entry zone: close - 0.5 x ATR
+    "stop_atr": 1.5,        # stop loss: entry - 1.5 x ATR
+    "target1_atr": 1.5,     # target 1: entry + 1.5 x ATR  (1:1 reward:risk)
+    "target2_atr": 3.0,     # target 2: entry + 3.0 x ATR  (1:2 reward:risk)
+}
+
 # --------------------------------------------------------------------------------------
 # Output
 # --------------------------------------------------------------------------------------

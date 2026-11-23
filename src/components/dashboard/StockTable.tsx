@@ -34,6 +34,8 @@ const COLUMNS: { key: SortKey; label: string; align?: "right"; title?: string }[
   { key: "trend", label: "Trend" },
   { key: "confidence", label: "Conf.", align: "right" },
 ];
+// Non-sortable column for the ATR trade plan (bullish stocks only).
+const PLAN_TITLE = "ATR plan for bullish stocks: stop 1.5×ATR below last close, Target 1 1.5×ATR above";
 
 const selectCls =
   "h-9 rounded-md border border-input bg-card px-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring";
@@ -104,7 +106,7 @@ export function StockTable({ stocks }: { stocks: StockRow[] }) {
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[980px] text-sm">
+        <table className="w-full min-w-[1100px] text-sm">
           <thead>
             <tr className="border-b border-border bg-surface text-left">
               {COLUMNS.map((c, i) => {
@@ -136,6 +138,9 @@ export function StockTable({ stocks }: { stocks: StockRow[] }) {
                   </th>
                 );
               })}
+              <th scope="col" title={PLAN_TITLE} className="whitespace-nowrap px-3 py-2.5 text-right text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Stop → T1
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -162,11 +167,22 @@ export function StockTable({ stocks }: { stocks: StockRow[] }) {
                 <td className={cn("num px-3 py-2.5 text-right", isNum(s.rsi) && s.rsi >= 70 ? "text-bear" : isNum(s.rsi) && s.rsi <= 30 ? "text-bull" : "")}>{fixed(s.rsi)}</td>
                 <td className={cn("px-3 py-2.5", s.trend === "Uptrend" ? "text-bull" : s.trend === "Downtrend" ? "text-bear" : "text-muted-foreground")}>{s.trend}</td>
                 <td className="num px-3 py-2.5 text-right text-muted-foreground" title={`${s.confidence_label} confidence`}>{s.confidence}</td>
+                <td className="num whitespace-nowrap px-3 py-2.5 text-right text-xs">
+                  {s.trade_plan ? (
+                    <>
+                      <span className="text-bear">{price(s.trade_plan.stop)}</span>
+                      <span className="text-muted-foreground"> → </span>
+                      <span className="text-bull">{price(s.trade_plan.target1)}</span>
+                    </>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )}
+                </td>
               </tr>
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={COLUMNS.length} className="px-3 py-10 text-center text-muted-foreground">
+                <td colSpan={COLUMNS.length + 1} className="px-3 py-10 text-center text-muted-foreground">
                   No stocks match these filters.
                 </td>
               </tr>

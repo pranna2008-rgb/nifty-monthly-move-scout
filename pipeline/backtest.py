@@ -9,6 +9,7 @@ import pandas as pd
 
 from model import first_day_rows
 from scoring import compute_score
+from trade_plan import make_plan, simulate
 
 BULL = ("Bullish", "Strong Bullish")
 BEAR = ("Bearish", "Strong Bearish")
@@ -23,11 +24,47 @@ def score_rows(rows: pd.DataFrame) -> pd.DataFrame:
         out.append({"date": date, "symbol": r["symbol"], "period": r["period"],
                     "score": s["score"], "label": s["label"], "confidence": s["confidence"],
                     "p_up": r["p_up"], "p_down": r["p_down"], "p_flat": r["p_flat"],
-                    "ret": r["month_ret"], "y": int(r["y"])})
+                    "ret": r["month_ret"], "y": int(r["y"]), "close": r["Close"], "atr14": r["atr14"],
+                    "days_left": r["days_left"]})
     return pd.DataFrame(out)
 
 
-def run(oos: pd.DataFrame, index_months: pd.DataFrame) -> dict:
+def plan_results(sig: pd.DataFrame, prices: dict[str, pd.DataFrame]) -> dict:
+    """Replay the ATR plan for every past Bullish/Strong Bullish start-of-month signal."""
+    trades = []
+    for _, r in sig[sig["label"].isin(BULL)].iterrows():
+        plan = make_plan(r["label"], r["close"], r["atr14"], int(r["days_left"]))
+        px = prices.get(r["symbol"])
+        if plan is None or px is None:
+            continue
+        month = px[px.index.to_period("M") == r["period"]]
+        path = month[month.index > r["date"]]
+        if path.empty:
+            continue
+        res = simulate(path, plan["entry"], plan["stop"], plan["target1"], plan["target2"])
+        trades.append({"symbol": r["symbol"], "period": str(r["period"]), "label": r["label"], **res})
+    if not trades:
+        return {"available": False}
+    t = pd.DataFrame(trades)
+    n = len(t)
+    return {
+        "available": True,
+        "n": n,
+        "target1_rate": float((t["outcome"] == "target1").mean()),
+        "stop_rate": float((t["outcome"] == "stop").mean()),
+        "month_end_rate": float((t["outcome"] == "month_end").mean()),
+        "target2_rate": float(t["hit_t2"].mean()),
+        "avg_ret": float(t["ret"].mean()),
+        "avg_r": float(t["r_multiple"].mean()),
+        "by_label": [
+            {"label": lab, "n": int(len(g)), "target1_rate": float((g["outcome"] == "target1").mean()),
+             "stop_rate": float((g["outcome"] == "stop").mean()), "avg_r": float(g["r_multiple"].mean())}
+            for lab, g in t.groupby("label")
+        ],
+    }
+
+
+def run(oos: pd.DataFrame, index_months: pd.DataFrame, prices: dict[str, pd.DataFrame] | None = None) -> dict:
     if oos.empty:
         return {"available": False}
     sig = score_rows(first_day_rows(oos))
@@ -98,6 +135,7 @@ def run(oos: pd.DataFrame, index_months: pd.DataFrame) -> dict:
             "hit_rate": float(moved[p_move >= 0.6].mean()) if (p_move >= 0.6).any() else None,
             "base_rate": float(moved.mean()),
         },
+        "trade_plan": plan_results(sig, prices or {}),
         "worst_bullish": miss_list(sig[sig["label"].isin(BULL)], True),
         "worst_bearish": miss_list(sig[sig["label"].isin(BEAR)], False),
     }

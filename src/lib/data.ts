@@ -86,6 +86,35 @@ export interface Meta {
   };
 }
 
+export interface TradePlan {
+  entry: number;
+  entry_zone_low: number;
+  stop: number;
+  target1: number;
+  target2: number;
+  atr: number;
+  stop_pct: number;
+  target1_pct: number;
+  target2_pct: number;
+  rr1: number;
+  rr2: number;
+  typical_move_left: number;
+  t1_within_reach: boolean;
+  multiples: { entry_dip_atr: number; stop_atr: number; target1_atr: number; target2_atr: number };
+}
+
+export interface TradePlanBacktest {
+  available: boolean;
+  n?: number;
+  target1_rate?: number;
+  stop_rate?: number;
+  month_end_rate?: number;
+  target2_rate?: number;
+  avg_ret?: number;
+  avg_r?: number;
+  by_label?: { label: SignalLabel; n: number; target1_rate: number; stop_rate: number; avg_r: number }[];
+}
+
 export interface StockRow {
   symbol: string;
   slug: string;
@@ -114,6 +143,7 @@ export interface StockRow {
   hist_pct_down: Num;
   spark: Num[];
   top_factor: string | null;
+  trade_plan: TradePlan | null;
 }
 
 export interface Factor {
@@ -151,6 +181,7 @@ export interface StockDetail {
     confidence_label: "High" | "Medium" | "Low";
     factors: Factor[];
   };
+  trade_plan: TradePlan | null;
   model_drivers: { feature: string; label: string; value: Num; contribution: number }[];
   indicators: Indicators;
   relative_strength: Record<"1m" | "3m" | "6m" | "ret_1m" | "ret_3m" | "ret_6m", Num>;
@@ -221,6 +252,7 @@ export interface Backtest {
   }[];
   directional?: { n: number; win_rate: Num; avg_signed_ret: Num };
   movers?: { n_flagged: number; hit_rate: Num; base_rate: Num };
+  trade_plan?: TradePlanBacktest;
   worst_bullish?: BacktestMiss[];
   worst_bearish?: BacktestMiss[];
 }

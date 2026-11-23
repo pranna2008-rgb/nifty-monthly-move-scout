@@ -36,6 +36,10 @@ const SECTIONS: { title: string; body: string[] }[] = [
     "Sum of points: model tilt P(up) − P(down) (40), moving-average trend (12), ADX direction (8), RSI (8), MACD (7), relative strength (15), seasonality (10).",
     "Labels: ≥ 40 Strong Bullish, ≥ 15 Bullish, between −15 and 15 Neutral, ≤ −15 Bearish, ≤ −40 Strong Bearish. Confidence blends how much the factors agree, how decisive the probabilities are, and how much history exists.",
   ]},
+  { title: "ATR trade plan (bullish stocks)", body: [
+    "For stocks rated Bullish or Strong Bullish: entry = last close (a better 'buy on dip' zone reaches 0.5× ATR below it), stop loss = entry − 1.5× ATR(14), Target 1 = entry + 1.5× ATR (1:1), Target 2 = entry + 3× ATR (1:2).",
+    "ATR is the average daily high-to-low range over 14 days, so levels are wider for volatile stocks. We also compare Target 1 with the typical move left in the month (ATR × √trading days left). The backtest page replays these levels on past signals.",
+  ]},
   { title: "Limitations", body: [
     "At the start of a month the model has shown little or no edge over the naive baseline. Late in the month it looks accurate mainly because most of the month's move has already happened.",
     "Free data can be delayed, adjusted or wrong. Holidays are approximated. News, results, corporate actions and costs are not modelled. Past patterns can stop working at any time.",

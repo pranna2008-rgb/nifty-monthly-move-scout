@@ -33,6 +33,7 @@ from fetch import download_all  # noqa: E402
 from indicators import add_indicators, trend_label  # noqa: E402
 from monthly import expanding_features, histogram, month_table, seasonality, summary  # noqa: E402
 from scoring import compute_score  # noqa: E402
+from trade_plan import make_plan  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("build")
@@ -159,6 +160,7 @@ def main() -> int:
         sc = compute_score(d)
         drv = mdl.drivers(final, live[live["symbol"] == sym])
         trend = trend_label(last)
+        plan = make_plan(sc["label"], last["Close"], last["atr14"], int(r["days_left"]))
 
         row = {
             "symbol": sym, "slug": slug(sym), "name": st["name"], "sector": st["sector"],
@@ -172,6 +174,7 @@ def main() -> int:
             "hist_pct_up": hist["pct_up"], "hist_pct_down": hist["pct_down"],
             "spark": series_list(ind["Close"].iloc[-30:]),
             "top_factor": sc["factors"][0]["title"] if sc["factors"] else None,
+            "trade_plan": plan,
         }
         summary_rows.append(row)
 
@@ -181,6 +184,7 @@ def main() -> int:
                                    "p_up", "p_down", "p_flat", "p_move", "trend")},
             "as_of": ind.index[-1],
             "signal": sc,
+            "trade_plan": plan,
             "model_drivers": drv,
             "indicators": {
                 "rsi14": last["rsi14"], "macd": last["macd"], "macd_signal": last["macd_signal"],
@@ -211,7 +215,7 @@ def main() -> int:
         }
 
     summary_rows.sort(key=lambda x: -x["score"])
-    bt = backtest.run(oos, idx_mt)
+    bt = backtest.run(oos, idx_mt, {sym: st["ind"] for sym, st in per_stock.items()})
 
     il = idx_df.iloc[-1]
     idx_first = idx_df[idx_df.index.to_period("M") == target_period]["Close"]
@@ -242,6 +246,7 @@ def main() -> int:
                   "n_training_rows": int(samples["y"].notna().sum()),
                   "scorecard": scorecard, "coefficients": coefs,
                   "score_weights": config.SCORE_WEIGHTS},
+        "trade_plan_settings": config.TRADE_PLAN,
         "runtime_seconds": round(time.time() - t0, 1),
     }
 

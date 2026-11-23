@@ -8,6 +8,7 @@ import { IndicatorGrid } from "@/components/stock/IndicatorGrid";
 import { ReturnHistogram, SeasonalityCard } from "@/components/stock/MonthlyCharts";
 import { PriceChart } from "@/components/stock/PriceChart";
 import { SignalGauge } from "@/components/stock/SignalGauge";
+import { TradePlanCard } from "@/components/stock/TradePlanCard";
 import { stockQuery } from "@/lib/data";
 import { dateLabel, pct, price, toneOf, TONE_TEXT } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -69,6 +70,7 @@ function StockPage() {
         </div>
         <SignalGauge stock={s} />
       </div>
+      <TradePlanCard stock={s} />
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <WhyThisSignal stock={s} />
         <ModelDrivers stock={s} />

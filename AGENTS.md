@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- All analysis (indicators, model, score, ATR trade plan, backtest) lives in `pipeline/` and is written to `public/data/*.json`; the website only displays that JSON. Why: one source of truth that the daily GitHub Action can refresh without redeploying.
+- Settings users may tune (tickers, score weights, ATR multiples) live in `pipeline/config.py`. Why: one easy-to-edit place.

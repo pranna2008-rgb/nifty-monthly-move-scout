@@ -126,6 +126,35 @@ function BacktestPage() {
         </div>
       </section>
 
+      {b.trade_plan?.available && (
+        <section>
+          <SectionTitle eyebrow="Bullish signals only" title="ATR trade plan results" />
+          <div className="panel p-5">
+            <p className="text-sm text-muted-foreground">
+              Every past Bullish / Strong Bullish signal was bought at the month's first close, with a stop 1.5× ATR
+              below and Target 1 at 1.5× ATR above. If a day touched both, we counted the stop. Trades still open
+              were closed at the month's last close.
+            </p>
+            <div className="mt-5 grid grid-cols-2 gap-6 lg:grid-cols-5">
+              <Stat label="Trades" value={b.trade_plan.n ?? 0} />
+              <Stat label="Hit Target 1 first" value={prob(b.trade_plan.target1_rate)} tone="bull" />
+              <Stat label="Stopped out" value={prob(b.trade_plan.stop_rate)} tone="bear" />
+              <Stat label="Closed at month-end" value={prob(b.trade_plan.month_end_rate)} />
+              <Stat
+                label="Avg result"
+                value={`${(b.trade_plan.avg_r ?? 0) >= 0 ? "+" : ""}${(b.trade_plan.avg_r ?? 0).toFixed(2)}R`}
+                tone={toneOf(b.trade_plan.avg_r)}
+                sub={`${pct(b.trade_plan.avg_ret, 2)} per trade`}
+              />
+            </div>
+            <p className="mt-4 text-xs text-muted-foreground">
+              Reached Target 2 before the stop: {prob(b.trade_plan.target2_rate)}. R = result divided by the amount
+              risked (entry − stop). No brokerage, taxes or slippage included.
+            </p>
+          </div>
+        </section>
+      )}
+
       <section>
         <SectionTitle title="Where it was wrong" />
         <div className="grid gap-6 lg:grid-cols-2">
