@@ -301,3 +301,51 @@ export const stockQuery = (slug: string) =>
     queryFn: () => fetchData<StockDetail>(`stocks/${encodeURIComponent(slug)}.json`),
     staleTime: STALE,
   });
+
+/** Level check for one bullish stock, from pipeline/live_check.py (hourly in market hours). */
+export interface LivePlanStatus {
+  in_buy_zone: boolean;
+  stop_hit: boolean;
+  target1_hit: boolean;
+  target2_hit: boolean;
+  stop_hit_at: string | null;
+  target1_hit_at: string | null;
+  target2_hit_at: string | null;
+  high_since_plan: number;
+  low_since_plan: number;
+  levels: { entry: number; entry_zone_low: number; stop: number; target1: number; target2: number };
+}
+
+export interface LiveStock {
+  symbol: string;
+  slug: string;
+  price: number;
+  change_1d: Num;
+  bar_time: string | null;
+  plan: LivePlanStatus | null;
+}
+
+export interface LiveData {
+  checked_at: string;
+  plan_date: string;
+  last_bar: string;
+  market_open: boolean;
+  nifty: { price: number; change_1d: Num } | null;
+  stocks: LiveStock[];
+}
+
+/**
+ * Hourly prices + level checks. The file only exists after the first hourly run of the
+ * day (the daily run removes yesterday's), so a missing file resolves to null.
+ */
+export const liveQuery = queryOptions({
+  queryKey: ["live"],
+  queryFn: async () => {
+    try {
+      return await fetchData<LiveData>("live.json");
+    } catch {
+      return null;
+    }
+  },
+  staleTime: 4 * 60 * 1000,
+});

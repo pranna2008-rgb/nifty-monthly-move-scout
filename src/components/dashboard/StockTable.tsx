@@ -2,8 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, ArrowUpDown, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { useLiveMap } from "@/hooks/use-live";
 import { SIGNAL_LABELS, type SignalLabel, type StockRow } from "@/lib/data";
-import { fixed, isNum, pct, price, prob, signedNum, toneOf, TONE_TEXT } from "@/lib/format";
+import { fixed, isNum, istTime, pct, price, prob, signedNum, toneOf, TONE_TEXT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { EstimateNote, SignalBadge } from "@/components/common/ui-bits";
 
@@ -49,6 +50,7 @@ export function StockTable({ stocks }: { stocks: StockRow[] }) {
 
   const sectors = useMemo(() => Array.from(new Set(stocks.map((s) => s.sector))).sort(), [stocks]);
 
+  const live = useLiveMap();
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
     const filtered = stocks.filter(
@@ -152,8 +154,15 @@ export function StockTable({ stocks }: { stocks: StockRow[] }) {
                     <span className="block max-w-[170px] truncate text-xs text-muted-foreground">{s.name}</span>
                   </Link>
                 </td>
-                <td className="num px-3 py-2.5 text-right">{price(s.price)}</td>
-                <td className={cn("num px-3 py-2.5 text-right", TONE_TEXT[toneOf(s.change_1d)])}>{pct(s.change_1d)}</td>
+                <td
+                  className="num px-3 py-2.5 text-right"
+                  title={live.get(s.symbol)?.bar_time ? `Latest price at ${istTime(live.get(s.symbol)?.bar_time ?? "")}` : "Last close"}
+                >
+                  {price(live.get(s.symbol)?.price ?? s.price)}
+                </td>
+                <td className={cn("num px-3 py-2.5 text-right", TONE_TEXT[toneOf(live.get(s.symbol)?.change_1d ?? s.change_1d)])}>
+                  {pct(live.get(s.symbol)?.change_1d ?? s.change_1d)}
+                </td>
                 <td className={cn("num px-3 py-2.5 text-right", TONE_TEXT[toneOf(s.mtd)])}>{pct(s.mtd)}</td>
                 <td className="px-3 py-2.5">
                   <div className="flex items-center gap-2">

@@ -68,6 +68,14 @@ export function istTimestamp(iso: string): string {
   return `${fmt.format(d)} IST`;
 }
 
+/** ISO timestamp -> "11:45 IST" */
+export function istTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  const t = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+  return `${t} IST`;
+}
+
 /** Tone used for colouring: bull / bear / flat. */
 export type Tone = "bull" | "bear" | "flat";
 

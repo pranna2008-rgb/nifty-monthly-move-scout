@@ -12,7 +12,9 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AlertWatcher } from "@/components/alerts/AlertWatcher";
 import { DisclaimerBanner } from "@/components/layout/Disclaimer";
+import { Toaster } from "@/components/ui/sonner";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SITE } from "@/config/site";
@@ -137,6 +139,8 @@ function RootComponent() {
         </main>
         <SiteFooter />
       </div>
+      <AlertWatcher />
+      <Toaster position="top-right" />
     </QueryClientProvider>
   );
 }

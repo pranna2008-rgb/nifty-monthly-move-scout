@@ -7,6 +7,7 @@ import { SITE } from "@/config/site";
 
 const NAV = [
   { to: "/", label: "Dashboard" },
+  { to: "/alerts", label: "Alerts" },
   { to: "/backtest", label: "Backtest" },
   { to: "/methodology", label: "Methodology" },
 ] as const;

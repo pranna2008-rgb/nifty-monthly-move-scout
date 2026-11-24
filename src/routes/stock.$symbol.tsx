@@ -9,8 +9,9 @@ import { ReturnHistogram, SeasonalityCard } from "@/components/stock/MonthlyChar
 import { PriceChart } from "@/components/stock/PriceChart";
 import { SignalGauge } from "@/components/stock/SignalGauge";
 import { TradePlanCard } from "@/components/stock/TradePlanCard";
+import { useLiveMap } from "@/hooks/use-live";
 import { stockQuery } from "@/lib/data";
-import { dateLabel, pct, price, toneOf, TONE_TEXT } from "@/lib/format";
+import { dateLabel, istTime, pct, price, toneOf, TONE_TEXT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/stock/$symbol")({
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/stock/$symbol")({
 function StockPage() {
   const { symbol } = Route.useParams();
   const q = useQuery(stockQuery(symbol));
+  const liveMap = useLiveMap();
 
   if (q.isPending) return <LoadingBlock className="min-h-[50vh]" />;
   if (q.isError || !q.data)
@@ -40,6 +42,7 @@ function StockPage() {
     );
 
   const s = q.data;
+  const live = liveMap.get(s.symbol);
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
       <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
@@ -55,12 +58,13 @@ function StockPage() {
           </div>
         </div>
         <div className="text-right">
-          <div className="num text-3xl font-semibold">₹{price(s.price)}</div>
+          <div className="num text-3xl font-semibold">₹{price(live?.price ?? s.price)}</div>
           <div className="num text-sm">
-            <span className={TONE_TEXT[toneOf(s.change_1d)]}>{pct(s.change_1d, 2)} 1D</span>
+            <span className={TONE_TEXT[toneOf(live?.change_1d ?? s.change_1d)]}>{pct(live?.change_1d ?? s.change_1d, 2)} 1D</span>
             {" · "}
             <span className={cn(TONE_TEXT[toneOf(s.mtd)])}>{pct(s.mtd)} MTD</span>
           </div>
+          {live?.bar_time && <div className="num text-xs text-muted-foreground">latest price {istTime(live.bar_time)}</div>}
         </div>
       </header>
 
