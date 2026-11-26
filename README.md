@@ -28,3 +28,8 @@ python pipeline/build_data.py   # ~2-3 minutes
 4. Click Publish in Lovable (free lovable.app address).
 
 To change constituents, edit `TICKERS` in `pipeline/config.py`.
+
+## Hourly prices and browser alerts
+
+- `.github/workflows/live-prices.yml` runs `pipeline/live_check.py` about every hour (09:50–15:50 IST, Mon–Fri). It fetches 15-minute Yahoo Finance bars and writes `public/data/live.json`. Scores and trade levels stay fixed from the daily close; only the latest price and "was the level touched?" checks change.
+- Open the **Alerts** page, click "Enable notifications" and choose which levels (buy zone, stop loss, Target 1, Target 2) to be told about. Alerts work only while the site is open in a browser tab and can lag by up to ~1 hour (GitHub's schedule can also be delayed). Preferences are stored in your browser only.

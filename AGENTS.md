@@ -32,3 +32,4 @@ use the editor.
 ## Project rules
 - All analysis (indicators, model, score, ATR trade plan, backtest) lives in `pipeline/` and is written to `public/data/*.json`; the website only displays that JSON. Why: one source of truth that the daily GitHub Action can refresh without redeploying.
 - Settings users may tune (tickers, score weights, ATR multiples) live in `pipeline/config.py`. Why: one easy-to-edit place.
+- Intraday data is a separate hourly step (`pipeline/live_check.py` → `public/data/live.json`) that never changes scores or trade levels; browser alerts are computed client-side from it. Why: keeps the daily model stable and alerts free with no backend.
