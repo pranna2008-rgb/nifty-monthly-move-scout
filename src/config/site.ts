@@ -19,7 +19,7 @@ export const SITE = {
  *   "https://raw.githubusercontent.com/<your-user>/<your-repo>/main/public/data"
  *   (or set VITE_DATA_BASE_URL). The bundled /data copy stays as an automatic fallback.
  */
-const REMOTE_DATA_URL = "";
+const REMOTE_DATA_URL = "https://raw.githubusercontent.com/pranna2008-rgb/nifty-monthly-move-scout/main/public/data";
 
 export const DATA_BASE_URL = (
   (import.meta.env["VITE_DATA_BASE_URL"] as string | undefined) ||
