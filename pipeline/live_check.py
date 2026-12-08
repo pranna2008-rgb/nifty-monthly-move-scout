@@ -1,11 +1,15 @@
 """
-Hourly intraday check during NSE market hours:  python pipeline/live_check.py
+Frequent intraday check during NSE market hours:  python pipeline/live_check.py
 
 Reads the day's fixed trade plans (written by build_data.py after the previous close),
 downloads free 15-minute bars from Yahoo Finance and writes public/data/live.json with:
   * the latest price and day change for every stock, and
-  * for each Bullish / Strong Bullish stock, whether price is in the buy zone and
-    whether the stop loss, Target 1 or Target 2 has been touched since the plan was set.
+  * for each Bullish / Strong Bullish stock, whether price is near/retesting its entry,
+    in the buy zone, or has touched the stop, Target 1 or Target 2 since the plan was set.
+
+A retest means a 15-minute close was above the entry earlier, then a later close returned
+to the entry zone. "Near entry" means price is no more than 0.25×ATR above the entry.
+These are mechanical observations, not buy confirmations or recommendations.
 
 Scores and levels are NOT recalculated here — they stay fixed for the day so alerts
 compare against steady levels. The website only reads live.json and decides which
@@ -57,8 +61,21 @@ def level_status(plan: dict, bars: pd.DataFrame) -> dict:
     t1_at = first_touch(bars["High"] >= plan["target1"])
     t2_at = first_touch(bars["High"] >= plan["target2"])
     in_zone = plan["entry_zone_low"] <= last <= plan["entry"] and stop_at is None
+
+    closes = bars["Close"]
+    # The current bar cannot be its own "earlier close above entry" evidence.
+    above_before = (closes > plan["entry"]).cummax().shift(fill_value=False)
+    retest_bars = closes.between(plan["entry_zone_low"], plan["entry"]) & above_before
+    retest_at = first_touch(retest_bars)
+    entry_retest = bool(in_zone and above_before.iloc[-1])
+    near_entry = bool(
+        stop_at is None and plan["entry"] < last <= plan["entry"] + 0.25 * plan["atr"]
+    )
     return {
         "in_buy_zone": bool(in_zone),
+        "entry_retest": entry_retest,
+        "entry_retest_at": _iso(retest_at),
+        "near_entry": near_entry,
         "stop_hit": stop_at is not None,
         "target1_hit": t1_at is not None,
         "target2_hit": t2_at is not None,

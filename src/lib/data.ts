@@ -302,9 +302,15 @@ export const stockQuery = (slug: string) =>
     staleTime: STALE,
   });
 
-/** Level check for one bullish stock, from pipeline/live_check.py (hourly in market hours). */
+/** Level check for one bullish stock, from pipeline/live_check.py (15-minute market checks). */
 export interface LivePlanStatus {
   in_buy_zone: boolean;
+  /** Currently in the entry zone after an earlier close above entry. */
+  entry_retest: boolean;
+  /** First retest since the plan was set; remains set after price leaves the zone. */
+  entry_retest_at: string | null;
+  /** Above entry, but no more than 0.25×ATR away. */
+  near_entry: boolean;
   stop_hit: boolean;
   target1_hit: boolean;
   target2_hit: boolean;
@@ -335,8 +341,8 @@ export interface LiveData {
 }
 
 /**
- * Hourly prices + level checks. The file only exists after the first hourly run of the
- * day (the daily run removes yesterday's), so a missing file resolves to null.
+ * Intraday prices + level checks. The file only exists after the first 15-minute run of
+ * the day (the daily run removes yesterday's), so a missing file resolves to null.
  */
 export const liveQuery = queryOptions({
   queryKey: ["live"],

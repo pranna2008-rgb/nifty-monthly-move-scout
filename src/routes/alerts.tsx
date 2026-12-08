@@ -22,7 +22,7 @@ export const Route = createFileRoute("/alerts")({
   head: () => ({
     meta: [
       { title: "Price alerts — Nifty 50 Monthly Mover Scanner" },
-      { name: "description", content: "Free browser alerts when a bullish Nifty 50 stock reaches its entry zone, stop loss or targets, checked every hour in market hours." },
+      { name: "description", content: "Free browser alerts when a bullish Nifty 50 stock retests its entry or reaches its stop loss or targets, checked about every 15 minutes in market hours." },
       { property: "og:title", content: "Price alerts — Nifty 50 Monthly Mover Scanner" },
       { property: "og:description", content: "Browser notifications for entry, stop loss and target levels of bullish Nifty 50 stocks." },
       { property: "og:type", content: "website" },
@@ -33,15 +33,18 @@ export const Route = createFileRoute("/alerts")({
 });
 
 function LiveTable({ live }: { live: LiveData }) {
-  const rows = live.stocks.filter((s) => s.plan);
+  const rows = live.stocks
+    .filter((s) => s.plan)
+    .sort((a, b) => Number(b.plan?.entry_retest) - Number(a.plan?.entry_retest));
   return (
     <div className="panel overflow-x-auto">
-      <table className="w-full min-w-[640px] text-sm">
+      <table className="w-full min-w-[760px] text-sm">
         <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
           <tr className="border-b border-border">
             <th className="px-3 py-2.5">Stock</th>
             <th className="px-3 py-2.5 text-right">Latest</th>
             <th className="px-3 py-2.5 text-right">Today</th>
+            <th className="px-3 py-2.5 text-right">Entry zone</th>
             <th className="px-3 py-2.5 text-right">Stop · Entry · T1 · T2</th>
             <th className="px-3 py-2.5">Levels reached</th>
           </tr>
@@ -58,6 +61,9 @@ function LiveTable({ live }: { live: LiveData }) {
                 </td>
                 <td className="num px-3 py-2 text-right">{price(s.price)}</td>
                 <td className={cn("num px-3 py-2 text-right", TONE_TEXT[toneOf(s.change_1d)])}>{pct(s.change_1d)}</td>
+                <td className="num whitespace-nowrap px-3 py-2 text-right text-xs">
+                  {price(p.levels.entry_zone_low)}–{price(p.levels.entry)}
+                </td>
                 <td className="num whitespace-nowrap px-3 py-2 text-right text-xs">
                   <span className="text-bear">{price(p.levels.stop)}</span> · {price(p.levels.entry)} ·{" "}
                   <span className="text-bull">{price(p.levels.target1)}</span> ·{" "}
@@ -118,7 +124,7 @@ function AlertsPage() {
         <div className="eyebrow mb-1">Free browser notifications</div>
         <h1 className="font-display text-3xl font-semibold">Price alerts</h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          Get a notification when a Bullish or Strong Bullish stock reaches its entry zone, stop loss or targets.
+          Get a notification when a Bullish or Strong Bullish stock retests its entry, enters the buy zone, or reaches its stop loss or targets.
         </p>
       </header>
 
@@ -163,9 +169,10 @@ function AlertsPage() {
         <div className="flex gap-2 rounded-md bg-secondary/60 p-3 text-sm text-muted-foreground">
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           <p>
-            Prices are checked about once an hour while NSE is open (roughly 9:50 AM to 3:50 PM IST, Monday to Friday;
-            the free scheduler can run a few minutes late). Alerts only arrive while this site is open in a browser tab
-            — it can be in the background. Each level alerts once per day. Levels are reset after each day's close.
+            Prices are checked about every 15 minutes while NSE is open (roughly 9:35 AM to 3:50 PM IST, Monday to Friday).
+            Yahoo data and the free GitHub scheduler can be delayed, so these are not real-time alerts. Alerts only arrive
+            while this site is open in a browser tab — it can be in the background. Each level alerts once per day. Levels
+            are reset after each day's close.
           </p>
         </div>
       </div>
@@ -242,7 +249,7 @@ function AlertsPage() {
           <LiveTable live={live.data} />
         ) : (
           <p className="panel p-4 text-sm text-muted-foreground">
-            No hourly check yet for today's levels. The first one runs about 30 minutes after the market opens. Today's
+            No intraday check yet for today's levels. The first one runs about 20 minutes after the market opens. Today's
             bullish stocks: {bullish.map((s) => s.symbol).join(", ") || "none"}.
           </p>
         )}

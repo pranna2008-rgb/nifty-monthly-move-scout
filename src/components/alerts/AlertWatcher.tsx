@@ -1,5 +1,5 @@
 /**
- * Runs on every page while alerts are on: re-reads the hourly level check every
+ * Runs on every page while alerts are on: re-reads the latest level check every
  * 5 minutes (also in a background tab) and notifies about newly reached levels.
  */
 import { useQuery } from "@tanstack/react-query";

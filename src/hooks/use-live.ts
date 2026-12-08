@@ -1,4 +1,4 @@
-/** Latest hourly prices (null until the first hourly check of the day). */
+/** Latest intraday prices (null until the first 15-minute check of the day). */
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 

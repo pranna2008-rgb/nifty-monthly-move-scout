@@ -5,7 +5,8 @@ import type { LiveData, LivePlanStatus } from "@/lib/data";
 
 const levels = { entry: 100, entry_zone_low: 95, stop: 85, target1: 115, target2: 130 };
 const status = (over: Partial<LivePlanStatus>): LivePlanStatus => ({
-  in_buy_zone: false, stop_hit: false, target1_hit: false, target2_hit: false,
+  in_buy_zone: false, entry_retest: false, entry_retest_at: null, near_entry: false,
+  stop_hit: false, target1_hit: false, target2_hit: false,
   stop_hit_at: null, target1_hit_at: null, target2_hit_at: null,
   high_since_plan: 100, low_since_plan: 100, levels, ...over,
 });
@@ -47,5 +48,23 @@ describe("price alerts", () => {
   it("alerts once per stock, level and day", () => {
     const sent = new Set(["2026-11-23|A|stop"]);
     expect(pendingAlerts(live({ A: { stop_hit: true } }), on, sent)).toEqual([]);
+  });
+
+  it("sends one retest alert, not a duplicate buy-zone alert", () => {
+    const ev = pendingAlerts(live({ A: {
+      in_buy_zone: true,
+      entry_retest: true,
+      entry_retest_at: "2026-11-24T10:15+05:30",
+    } }), on, none);
+    expect(ev.map((e) => e.level)).toEqual(["retest"]);
+    expect(ev[0]?.body).toContain("Stop ₹85.00");
+  });
+
+  it("never sends an entry retest after the stop was hit", () => {
+    const ev = pendingAlerts(live({ A: {
+      entry_retest_at: "2026-11-24T10:15+05:30",
+      stop_hit: true,
+    } }), on, none);
+    expect(ev.map((e) => e.level)).toEqual(["stop"]);
   });
 });

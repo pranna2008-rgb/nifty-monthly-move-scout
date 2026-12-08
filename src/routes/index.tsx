@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { ErrorBlock, LoadingBlock, SectionTitle } from "@/components/common/ui-bits";
+import { EntryRetests } from "@/components/dashboard/EntryRetests";
 import { MarketContext } from "@/components/dashboard/MarketContext";
 import { StockTable } from "@/components/dashboard/StockTable";
 import { TopMovers } from "@/components/dashboard/TopMovers";
@@ -52,6 +53,7 @@ function Dashboard() {
     <>
       <MarketContext meta={meta.data} />
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:px-6">
+        <EntryRetests stocks={stocks} />
         <TopMovers stocks={stocks} />
         <section>
           <SectionTitle eyebrow="All constituents" title="Nifty 50 scanner" />

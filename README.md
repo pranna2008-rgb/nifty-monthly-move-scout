@@ -29,7 +29,9 @@ python pipeline/build_data.py   # ~2-3 minutes
 
 To change constituents, edit `TICKERS` in `pipeline/config.py`.
 
-## Hourly prices and browser alerts
+## Intraday prices, entry retests and browser alerts
 
-- `.github/workflows/live-prices.yml` runs `pipeline/live_check.py` about every hour (09:50–15:50 IST, Mon–Fri). It fetches 15-minute Yahoo Finance bars and writes `public/data/live.json`. Scores and trade levels stay fixed from the daily close; only the latest price and "was the level touched?" checks change.
-- Open the **Alerts** page, click "Enable notifications" and choose which levels (buy zone, stop loss, Target 1, Target 2) to be told about. Alerts work only while the site is open in a browser tab and can lag by up to ~1 hour (GitHub's schedule can also be delayed). Preferences are stored in your browser only.
+- `.github/workflows/live-prices.yml` runs `pipeline/live_check.py` about every 15 minutes (09:35–15:50 IST, Mon–Fri). It fetches 15-minute Yahoo Finance bars and writes `public/data/live.json`. Scores and trade levels stay fixed from the daily close; only the latest price and level checks change. GitHub scheduled runs are best-effort and may be delayed: this is not a real-time market feed.
+- The dashboard's **Bullish stocks near entry** section shows current entry retests and stocks no more than 0.25×ATR above entry. A retest means a 15-minute bar closed above entry earlier and a later bar closed inside the entry zone. A stopped-out plan is not a current retest. These mechanical observations are not buy confirmations.
+- Open the **Alerts** page, click "Turn on alerts" and choose which events (entry retest, buy zone, stop loss, Target 1, Target 2) to be told about. Alerts work only while the site is open in a browser tab. The watcher checks for new data every five minutes; notification timestamps show the actual Yahoo bar time. Preferences are stored in your browser only.
+- Email alerts require a verified sender domain and server-side setup. Pusher or another event service only delivers notifications; it does not turn delayed Yahoo/GitHub data into real-time prices.
