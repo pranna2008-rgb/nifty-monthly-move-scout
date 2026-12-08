@@ -5,6 +5,7 @@ When NSE changes the Nifty 50 (semi-annual reviews, effective end-March and end-
 update the TICKERS list below: add/remove a (symbol, company name, sector) row.
 Symbols are NSE symbols; ".NS" is appended automatically for Yahoo Finance.
 """
+import os
 from pathlib import Path
 
 # --------------------------------------------------------------------------------------
@@ -105,6 +106,20 @@ TRADE_PLAN = {
     "target1_atr": 1.5,     # target 1: entry + 1.5 x ATR  (1:1 reward:risk)
     "target2_atr": 3.0,     # target 2: entry + 3.0 x ATR  (1:2 reward:risk)
 }
+
+# --------------------------------------------------------------------------------------
+# Email alerts  (set RESEND_API_KEY as a GitHub Secret — see pipeline/email_alerts.py)
+# --------------------------------------------------------------------------------------
+# RESEND_API_KEY: get a free key at https://resend.com (3,000 emails/month free).
+# ALERT_EMAIL: recipient (defaults to pranna2008@gmail.com; override via env if needed).
+# RESEND_FROM: optional custom sender once you verify a domain in Resend.
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
+ALERT_EMAIL    = os.environ.get("ALERT_EMAIL",    "pranna2008@gmail.com")
+
+# Volume confirmation threshold for immediate retest email alerts.
+# A retest alert is sent only when the latest 15-min bar volume
+# is >= VOLUME_SURGE_RATIO × the stock's average 15-min bar volume (prior 4 days).
+VOLUME_SURGE_RATIO = 2.0
 
 # --------------------------------------------------------------------------------------
 # Output

@@ -5,5 +5,7 @@
 - [x] Browser alerts when a bullish stock reaches its buy zone, stop loss, Target 1 or Target 2
 - [x] Detect and display bullish stocks retesting their entry zone; add retest browser alerts
 - [x] Move free intraday checks from hourly to about every 15 minutes on market days
-- [ ] Email alerts: recipient confirmed; waiting for a verified sender domain
+- [x] Volume-confirmation algorithm: retest email fires only when bar volume >= 2x avg (VOLUME_SURGE_RATIO in config.py)
+- [x] Immediate email alert (via Resend API) when a bullish stock retests entry with volume confirmation
+- [x] Daily HTML digest email: market overview, all bullish stocks with trade plans, top 5 by score
 - [ ] True real-time/Pusher-style streaming: waiting for the user's free vs paid data choice

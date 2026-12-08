@@ -51,6 +51,7 @@ export function EntryRetests({ stocks }: { stocks: StockRow[] }) {
                   <th className="px-3 py-2.5 text-right">Entry zone</th>
                   <th className="px-3 py-2.5 text-right">Stop</th>
                   <th className="px-3 py-2.5 text-right">Target 1</th>
+                  <th className="px-3 py-2.5 text-right">Vol surge</th>
                   <th className="px-3 py-2.5 text-right">Price time</th>
                 </tr>
               </thead>
@@ -77,6 +78,17 @@ export function EntryRetests({ stocks }: { stocks: StockRow[] }) {
                       </td>
                       <td className="num px-3 py-3 text-right text-bear">₹{price(p.levels.stop)}</td>
                       <td className="num px-3 py-3 text-right text-bull">₹{price(p.levels.target1)}</td>
+                      <td className="px-3 py-3 text-right">
+                        {p.volume_confirmed ? (
+                          <span className="inline-flex items-center rounded-full bg-bull/10 px-2 py-0.5 text-xs font-semibold text-bull" title="Volume-confirmed: bar volume ≥ 2× average">
+                            {p.volume_surge_ratio != null ? `${p.volume_surge_ratio.toFixed(1)}×` : "✓"}
+                          </span>
+                        ) : p.volume_surge_ratio != null ? (
+                          <span className="text-xs text-muted-foreground" title="Volume surge ratio (need ≥ 2× for email alert)">{p.volume_surge_ratio.toFixed(1)}×</span>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">—</span>
+                        )}
+                      </td>
                       <td className="num whitespace-nowrap px-3 py-3 text-right text-xs text-muted-foreground">
                         {s.bar_time ? istTime(s.bar_time) : "—"}
                       </td>

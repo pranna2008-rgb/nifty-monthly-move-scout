@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import backtest  # noqa: E402
 import config  # noqa: E402
+import daily_report  # noqa: E402
 import model as mdl  # noqa: E402
 from features import (business_days_in_month, build_samples, index_features,  # noqa: E402
                       z_lines)
@@ -282,6 +283,9 @@ def main() -> int:
     publish_files(tmp, out)
     shutil.rmtree(tmp, ignore_errors=True)
     log.info("Wrote %d stock files to %s in %.0fs", len(stock_files), out, time.time() - t0)
+
+    # Send daily report email (no-op when RESEND_API_KEY is not set)
+    daily_report.send_daily_report(clean(meta), clean({"stocks": summary_rows})["stocks"])
     return 0
 
 

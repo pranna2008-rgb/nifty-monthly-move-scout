@@ -319,6 +319,12 @@ export interface LivePlanStatus {
   target2_hit_at: string | null;
   high_since_plan: number;
   low_since_plan: number;
+  /** Current 15-min bar volume ÷ average 15-min bar volume (prior 4 days). */
+  volume_surge_ratio: number | null;
+  /** Today's total volume ÷ average daily volume (prior 4 days). */
+  rvol_today: number | null;
+  /** True when price is retesting entry AND volume_surge_ratio >= threshold. */
+  volume_confirmed: boolean;
   levels: { entry: number; entry_zone_low: number; stop: number; target1: number; target2: number };
 }
 
