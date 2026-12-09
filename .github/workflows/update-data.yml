@@ -3,6 +3,7 @@
 name: Update market data
 on:
   schedule:
+    - cron: "30 2 * * 1-5"    # 08:00 IST, Monday–Friday (pre-market refresh — shows today's date)
     - cron: "30 11 * * 1-5"   # 17:00 IST, Monday–Friday (after the 15:30 IST close)
     - cron: "0 3 1 * *"       # 08:30 IST on the 1st: full-month forecast for the new month
   workflow_dispatch: {}
