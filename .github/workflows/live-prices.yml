@@ -8,8 +8,8 @@
 name: 15-minute price check
 on:
   schedule:
-    # 09:35, 09:50, 10:05 … 15:50 IST; later runs find no new bars and commit nothing.
-    - cron: "5,20,35,50 4-10 * * 1-5"
+    # 09:45, 10:00, 10:15 … 15:45 IST; later runs find no new bars and commit nothing.
+    - cron: "*/15 4-10 * * 1-5"
   workflow_dispatch: {}
 permissions:
   contents: write
