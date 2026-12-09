@@ -187,13 +187,75 @@ def build_html(meta: dict, stocks: list[dict]) -> tuple[str, str]:
         + _bar_seg(sbe, C_BEAR, "Strong Bearish")
     )
 
-    # ---- HTML ----
+    # ---- HTML cards pre-built as variables (avoids nested f"""...""" which Python 3.11 rejects) ----
+    _mkt_body = (
+        f'<div style="display:flex;flex-wrap:wrap;gap:20px 36px;align-items:flex-start">'
+        + f'<div>'
+        + f'<div style="font-size:11px;color:{C_MUTED};margin-bottom:2px">Index close</div>'
+        + f'<div style="font-size:28px;font-weight:800;line-height:1">{_price(mkt_close)}</div>'
+        + f'<div style="font-size:14px;margin-top:4px">'
+        + f'<span style="color:{mkt_clr};font-weight:600">{_pct(mkt_1d)} today</span>'
+        + f'<span style="color:{C_MUTED}">&nbsp;&middot;&nbsp;</span>'
+        + f'<span style="color:{mkt_clr};font-weight:600">{_pct(mkt_mtd)} MTD</span>'
+        + f'</div></div>'
+        + f'<div>'
+        + f'<div style="font-size:11px;color:{C_MUTED};margin-bottom:2px">Trend</div>'
+        + f'<div style="font-size:18px;font-weight:700;color:{trend_clr}">{mkt_trend}</div>'
+        + f'</div>'
+        + f'<div>'
+        + f'<div style="font-size:11px;color:{C_MUTED};margin-bottom:2px">RSI 14</div>'
+        + f'<div style="font-size:18px;font-weight:700">{_safe(mkt_rsi)}</div>'
+        + f'</div>'
+        + f'<div>'
+        + f'<div style="font-size:11px;color:{C_MUTED};margin-bottom:2px">Above 50-DMA</div>'
+        + f'<div style="font-size:18px;font-weight:700">{breadth}'
+        + f'<span style="font-size:13px;color:{C_MUTED}">/50</span></div></div>'
+        + f'<div style="flex-grow:1;min-width:220px">'
+        + f'<div style="font-size:11px;color:{C_MUTED};margin-bottom:6px">Signal distribution</div>'
+        + f'<div style="background:{C_BORDER};border-radius:4px;height:8px;overflow:hidden">{sig_bar}</div>'
+        + f'<div style="display:flex;gap:12px;margin-top:6px;font-size:11px;flex-wrap:wrap">'
+        + f'<span style="color:{C_BULL}">&#x25B2; {sb} Strong &middot; {b} Bullish</span>'
+        + f'<span style="color:{C_NEUTRAL}">&mdash; {n} Neutral</span>'
+        + f'<span style="color:{C_BEAR}">&#x25BC; {be} Bearish &middot; {sbe} Strong</span>'
+        + f'</div></div></div>'
+    )
+    card_market = _card(_section_head("Market Overview &mdash; Nifty 50") + _mkt_body)
+
+    if bullish:
+        _bull_inner = (
+            f'<div style="overflow-x:auto">'
+            + f'<table style="width:100%;border-collapse:collapse;min-width:720px">'
+            + f'<thead><tr>'
+            + _th("Symbol") + _th("Signal") + _th("Score", "right")
+            + _th("P(&#x2191;)", "right") + _th("Price", "right") + _th("1D", "right")
+            + _th("Entry zone", "right") + _th("Stop", "right")
+            + _th("T1", "right") + _th("T2", "right")
+            + f'</tr></thead><tbody>{bull_rows}</tbody></table></div>'
+        )
+    else:
+        _bull_inner = f'<p style="color:{C_MUTED};font-size:13px">No Bullish or Strong Bullish stocks today.</p>'
+    card_bullish = _card(
+        _section_head(f"Bullish Stocks with Trade Plans ({len(bullish)})") + _bull_inner
+    )
+
+    card_top5 = _card(
+        _section_head("Top 5 by Score")
+        + f'<div style="overflow-x:auto">'
+        + f'<table style="width:100%;border-collapse:collapse;min-width:620px">'
+        + f'<thead><tr>'
+        + _th("#") + _th("Symbol") + _th("Name") + _th("Signal")
+        + _th("Score", "right") + _th("P(&#x2191;)", "right") + _th("RSI", "right")
+        + _th("Trend") + _th("RS 1M", "right")
+        + f'</tr></thead><tbody>{top5_rows}</tbody></table></div>'
+    )
+
+    # ---- outer HTML shell (single-level f-string, no nesting) ----
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nifty Scout — {today}</title>
+<title>Nifty Scout &mdash; {today}</title>
 </head>
 <body style="margin:0;padding:0;background:{C_BG};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:{C_TEXT}">
 <div style="max-width:960px;margin:0 auto;padding:28px 16px">
@@ -203,103 +265,21 @@ def build_html(meta: dict, stocks: list[dict]) -> tuple[str, str]:
     <div style="display:inline-block;background:#0f172a;color:#fff;border-radius:6px;padding:3px 10px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px">Daily Report</div>
     <h1 style="margin:0 0 4px;font-size:26px;font-weight:800;color:{C_TEXT}">Nifty 50 Monthly Mover Scout</h1>
     <div style="color:{C_MUTED};font-size:13px">
-      {today} &nbsp;·&nbsp; Target month: <strong>{month}</strong>
-      &nbsp;·&nbsp; {days} trading days left &nbsp;·&nbsp; {analysed}/50 stocks analysed
+      {today} &nbsp;&middot;&nbsp; Target month: <strong>{month}</strong>
+      &nbsp;&middot;&nbsp; {days} trading days left &nbsp;&middot;&nbsp; {analysed}/50 stocks analysed
     </div>
   </div>
 
-  <!-- Market overview -->
-  {_card(f"""
-    {_section_head("Market Overview — Nifty 50")}
-    <div style="display:flex;flex-wrap:wrap;gap:20px 36px;align-items:flex-start">
-
-      <div>
-        <div style="font-size:11px;color:{C_MUTED};margin-bottom:2px">Index close</div>
-        <div style="font-size:28px;font-weight:800;line-height:1">{_price(mkt_close)}</div>
-        <div style="font-size:14px;margin-top:4px">
-          <span style="color:{mkt_clr};font-weight:600">{_pct(mkt_1d)} today</span>
-          <span style="color:{C_MUTED}"> &nbsp;·&nbsp; </span>
-          <span style="color:{mkt_clr};font-weight:600">{_pct(mkt_mtd)} MTD</span>
-        </div>
-      </div>
-
-      <div>
-        <div style="font-size:11px;color:{C_MUTED};margin-bottom:2px">Trend</div>
-        <div style="font-size:18px;font-weight:700;color:{trend_clr}">{mkt_trend}</div>
-      </div>
-
-      <div>
-        <div style="font-size:11px;color:{C_MUTED};margin-bottom:2px">RSI 14</div>
-        <div style="font-size:18px;font-weight:700">{_safe(mkt_rsi)}</div>
-      </div>
-
-      <div>
-        <div style="font-size:11px;color:{C_MUTED};margin-bottom:2px">Above 50-DMA</div>
-        <div style="font-size:18px;font-weight:700">{breadth}<span style="font-size:13px;color:{C_MUTED}">/50</span></div>
-      </div>
-
-      <div style="flex-grow:1;min-width:220px">
-        <div style="font-size:11px;color:{C_MUTED};margin-bottom:6px">Signal distribution</div>
-        <div style="background:{C_BORDER};border-radius:4px;height:8px;overflow:hidden">{sig_bar}</div>
-        <div style="display:flex;gap:12px;margin-top:6px;font-size:11px;flex-wrap:wrap">
-          <span style="color:{C_BULL}">▲ {sb} Strong · {b} Bullish</span>
-          <span style="color:{C_NEUTRAL}">— {n} Neutral</span>
-          <span style="color:{C_BEAR}">▼ {be} Bearish · {sbe} Strong</span>
-        </div>
-      </div>
-    </div>
-  """)}
-
-  <!-- Bullish stocks -->
-  {_card(f"""
-    {_section_head(f"Bullish Stocks with Trade Plans ({len(bullish)})")}
-    {"<p style='color:" + C_MUTED + ";font-size:13px'>No Bullish or Strong Bullish stocks today.</p>" if not bullish else f"""
-    <div style="overflow-x:auto">
-    <table style="width:100%;border-collapse:collapse;min-width:720px">
-      <thead><tr>
-        {_th("Symbol")}
-        {_th("Signal")}
-        {_th("Score", "right")}
-        {_th("P(↑)", "right")}
-        {_th("Price", "right")}
-        {_th("1D", "right")}
-        {_th("Entry zone", "right")}
-        {_th("Stop", "right")}
-        {_th("T1", "right")}
-        {_th("T2", "right")}
-      </tr></thead>
-      <tbody>{bull_rows}</tbody>
-    </table>
-    </div>"""}
-  """)}
-
-  <!-- Top 5 -->
-  {_card(f"""
-    {_section_head("Top 5 by Score")}
-    <div style="overflow-x:auto">
-    <table style="width:100%;border-collapse:collapse;min-width:620px">
-      <thead><tr>
-        {_th("#")}
-        {_th("Symbol")}
-        {_th("Name")}
-        {_th("Signal")}
-        {_th("Score", "right")}
-        {_th("P(↑)", "right")}
-        {_th("RSI", "right")}
-        {_th("Trend")}
-        {_th("RS 1M", "right")}
-      </tr></thead>
-      <tbody>{top5_rows}</tbody>
-    </table>
-    </div>
-  """)}
+  {card_market}
+  {card_bullish}
+  {card_top5}
 
   <!-- Footer -->
   <div style="text-align:center;color:{C_MUTED};font-size:11px;line-height:2;margin-top:8px">
     Generated {meta.get("generated_at","")[:19].replace("T"," ")} UTC
-    &nbsp;·&nbsp; Model: multinomial logistic regression, walk-forward validated
-    &nbsp;·&nbsp; Data: Yahoo Finance (free, delayed)<br>
-    <strong>Educational only — not investment advice.</strong>
+    &nbsp;&middot;&nbsp; Model: multinomial logistic regression, walk-forward validated
+    &nbsp;&middot;&nbsp; Data: Yahoo Finance (free, delayed)<br>
+    <strong>Educational only &mdash; not investment advice.</strong>
     Past performance does not guarantee future results.
   </div>
 
