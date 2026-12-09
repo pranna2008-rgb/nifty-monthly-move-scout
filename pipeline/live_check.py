@@ -127,11 +127,23 @@ def level_status(plan: dict, bars: pd.DataFrame, all_bars: Optional[pd.DataFrame
         else None
     )
     rvol = _rvol_today(all_bars, today_date, avg_daily) if all_bars is not None else None
-    # Volume-confirmed retest: price retesting AND current bar volume >= threshold
+
+    # Bar quality: bar closes in upper half of its range = buyers winning that candle
+    # close > (high + low) / 2  means buyers pushed price above the midpoint
+    cur_high  = float(bars["High"].iloc[-1])  if not bars.empty else None
+    cur_low   = float(bars["Low"].iloc[-1])   if not bars.empty else None
+    cur_close = float(bars["Close"].iloc[-1]) if not bars.empty else None
+    bar_is_bullish = bool(
+        cur_high is not None and cur_low is not None and cur_close is not None
+        and cur_close > (cur_high + cur_low) / 2
+    )
+
+    # Volume-confirmed retest: price retesting AND volume surge AND bar closing UP
     volume_confirmed = bool(
         (entry_retest or in_zone)
         and volume_surge_ratio is not None
         and volume_surge_ratio >= config.VOLUME_SURGE_RATIO
+        and bar_is_bullish
     )
 
     return {
@@ -147,9 +159,10 @@ def level_status(plan: dict, bars: pd.DataFrame, all_bars: Optional[pd.DataFrame
         "target2_hit_at":    _iso(t2_at),
         "high_since_plan":   float(bars["High"].max()),
         "low_since_plan":    float(bars["Low"].min()),
-        # volume
+        # volume + bar quality
         "volume_surge_ratio": volume_surge_ratio,
         "rvol_today":         round(rvol, 2) if rvol is not None else None,
+        "bar_is_bullish":     bar_is_bullish,
         "volume_confirmed":   volume_confirmed,
     }
 
