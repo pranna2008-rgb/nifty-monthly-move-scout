@@ -69,6 +69,26 @@ def series_list(s: pd.Series, nd: int = 2) -> list:
     return [None if pd.isna(v) else round(float(v), nd) for v in s.values]
 
 
+def publish_files(tmp: Path, out: Path) -> None:
+    """Move freshly built files into public/data, replacing only what was rebuilt.
+
+    Anything else already sitting in the folder — notably live.json, written by the
+    15-minute intraday check — is left untouched. Wiping the whole folder instead
+    would delete the intraday file every evening, leaving the price alerts with
+    nothing to read until the next morning's first check.
+    """
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "stocks").mkdir(exist_ok=True)
+    for f in sorted((tmp / "stocks").glob("*.json")):
+        shutil.copy2(f, out / "stocks" / f.name)
+    for f in sorted(tmp.glob("*.json")):
+        shutil.copy2(f, out / f.name)
+    keep = {f.name for f in (tmp / "stocks").glob("*.json")}
+    for stale in (out / "stocks").glob("*.json"):
+        if stale.name not in keep:
+            stale.unlink()
+
+
 def main() -> int:
     t0 = time.time()
     now_utc = datetime.now(timezone.utc)
@@ -250,7 +270,7 @@ def main() -> int:
         "runtime_seconds": round(time.time() - t0, 1),
     }
 
-    # ---------------------------------------------------------------- 5. Atomic write
+    # ------------------------------------------------- 5. Publish (keep live.json)
     out = config.OUTPUT_DIR
     tmp = Path(tempfile.mkdtemp(prefix="nifty-data-"))
     (tmp / "stocks").mkdir()
@@ -259,9 +279,7 @@ def main() -> int:
     (tmp / "backtest.json").write_text(json.dumps(clean(bt), separators=(",", ":")))
     for s, payload in stock_files.items():
         (tmp / "stocks" / f"{s}.json").write_text(json.dumps(clean(payload), separators=(",", ":")))
-    if out.exists():
-        shutil.rmtree(out)
-    shutil.copytree(tmp, out)
+    publish_files(tmp, out)
     shutil.rmtree(tmp, ignore_errors=True)
     log.info("Wrote %d stock files to %s in %.0fs", len(stock_files), out, time.time() - t0)
     return 0

@@ -21,7 +21,7 @@ jobs:
           cache-dependency-path: pipeline/requirements.txt
       - run: pip install -r pipeline/requirements.txt
       - run: python -m pytest pipeline/tests -q
-      - run: python pipeline/build_data.py   # also clears yesterday's live.json (levels change)
+      - run: python pipeline/build_data.py   # keeps live.json from the intraday checks
       - name: Commit data
         run: |
           git config user.name "github-actions[bot]"
