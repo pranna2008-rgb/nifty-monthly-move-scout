@@ -1,7 +1,7 @@
 # 15-minute price + retest/level check while NSE is open (Mon–Fri). Writes live.json,
 # which powers the latest prices and browser alerts. Scores and levels are NOT changed here;
 # they are set once a day by update-data.yml after the close.
-# When a bullish stock retests its entry zone with volume surge >= 2× the average bar volume,
+# When a bullish stock retests its entry zone with volume surge >= 2x the average bar volume,
 # an immediate email alert is sent to ALERT_EMAIL via the Resend API.
 # GitHub scheduled runs are best-effort and can be delayed; this is not a real-time feed.
 # On holidays/weekends the script finds no new prices and nothing is committed.
