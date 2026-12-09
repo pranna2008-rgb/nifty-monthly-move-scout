@@ -351,6 +351,7 @@ def main() -> int:
         log.error("Daily data missing (%s) — run build_data.py first.", exc)
         return 1
     plan_date = pd.Timestamp(meta["data_as_of"]).date()
+    today_ist = pd.Timestamp.now(tz="Asia/Kolkata").date()
 
     yahoo = {s["symbol"] + config.YAHOO_SUFFIX: s for s in stocks}
     tickers = list(yahoo) + [config.INDEX_TICKER]
@@ -379,7 +380,12 @@ def main() -> int:
         all_bars = _bars_for(raw, yt)   # full 5-day download for volume baseline
         if all_bars is None:
             continue
-        after = all_bars[all_bars.index.date > plan_date]  # bars since plan was set
+        # When the morning daily build runs after market open, plan_date == today,
+        # so use >= to include today's bars; otherwise use > to skip the plan day itself.
+        if plan_date >= today_ist:
+            after = all_bars[all_bars.index.date >= plan_date]
+        else:
+            after = all_bars[all_bars.index.date > plan_date]
 
         row = {
             "symbol":    s["symbol"],
