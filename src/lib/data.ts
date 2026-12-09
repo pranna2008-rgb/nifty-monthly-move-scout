@@ -323,6 +323,8 @@ export interface LivePlanStatus {
   volume_surge_ratio: number | null;
   /** Today's total volume ÷ average daily volume (prior 4 days). */
   rvol_today: number | null;
+  /** True when the first bar above entry had volume >= 1.5× avg and closed in upper half. */
+  breakout_confirmed: boolean;
   /** True when the latest bar closes above the midpoint of its high-low range (buyers winning). */
   bar_is_bullish: boolean;
   /** True when price is retesting entry AND volume_surge_ratio >= threshold AND bar_is_bullish. */

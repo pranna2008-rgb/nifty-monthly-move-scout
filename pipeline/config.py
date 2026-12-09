@@ -119,7 +119,8 @@ ALERT_EMAIL    = os.environ.get("ALERT_EMAIL",    "pranna2008@gmail.com")
 # Volume confirmation threshold for immediate retest email alerts.
 # A retest alert is sent only when the latest 15-min bar volume
 # is >= VOLUME_SURGE_RATIO × the stock's average 15-min bar volume (prior 4 days).
-VOLUME_SURGE_RATIO = 2.0
+VOLUME_SURGE_RATIO  = 2.0   # retest bar: current volume >= 2× average to confirm buyers
+BREAKOUT_VOL_RATIO  = 1.5   # breakout bar: volume >= 1.5× average to confirm real breakout
 
 # --------------------------------------------------------------------------------------
 # Output

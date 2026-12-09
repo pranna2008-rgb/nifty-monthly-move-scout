@@ -122,6 +122,22 @@ def level_status(plan: dict, bars: pd.DataFrame, all_bars: Optional[pd.DataFrame
     if all_bars is not None and "Volume" in bars.columns and not bars.empty:
         cur_vol = float(bars["Volume"].iloc[-1])
 
+    # ---- Breakout confirmation (Step 1 of VPA retest framework) ----
+    # Find the FIRST bar that closed above entry — the breakout bar.
+    # It must have volume >= 1.5× average AND close in upper half of its range.
+    breakout_confirmed = False
+    if avg_15min and avg_15min > 0 and "Volume" in bars.columns:
+        above_entry_bars = bars[bars["Close"] > plan["entry"]]
+        if not above_entry_bars.empty:
+            bo = above_entry_bars.iloc[0]  # first breakout bar
+            bo_vol   = float(bo["Volume"])
+            bo_high  = float(bo["High"])
+            bo_low   = float(bo["Low"])
+            bo_close = float(bo["Close"])
+            bo_vol_ok   = bo_vol >= config.BREAKOUT_VOL_RATIO * avg_15min
+            bo_close_ok = bo_close > (bo_high + bo_low) / 2
+            breakout_confirmed = bool(bo_vol_ok and bo_close_ok)
+
     volume_surge_ratio = (
         round(cur_vol / avg_15min, 2) if cur_vol is not None and avg_15min and avg_15min > 0
         else None
@@ -138,9 +154,13 @@ def level_status(plan: dict, bars: pd.DataFrame, all_bars: Optional[pd.DataFrame
         and cur_close > (cur_high + cur_low) / 2
     )
 
-    # Volume-confirmed retest: price retesting AND volume surge AND bar closing UP
+    # Full VPA retest confirmation — all 3 steps must be true:
+    # Step 1: Breakout bar had high volume + closed up  (breakout_confirmed)
+    # Step 2: Price retested the entry zone             (entry_retest or in_zone)
+    # Step 3: Retest bar has high volume + closes up    (volume_surge_ratio + bar_is_bullish)
     volume_confirmed = bool(
-        (entry_retest or in_zone)
+        breakout_confirmed
+        and (entry_retest or in_zone)
         and volume_surge_ratio is not None
         and volume_surge_ratio >= config.VOLUME_SURGE_RATIO
         and bar_is_bullish
@@ -159,7 +179,8 @@ def level_status(plan: dict, bars: pd.DataFrame, all_bars: Optional[pd.DataFrame
         "target2_hit_at":    _iso(t2_at),
         "high_since_plan":   float(bars["High"].max()),
         "low_since_plan":    float(bars["Low"].min()),
-        # volume + bar quality
+        # VPA retest framework
+        "breakout_confirmed": breakout_confirmed,
         "volume_surge_ratio": volume_surge_ratio,
         "rvol_today":         round(rvol, 2) if rvol is not None else None,
         "bar_is_bullish":     bar_is_bullish,
