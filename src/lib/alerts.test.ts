@@ -8,7 +8,8 @@ const status = (over: Partial<LivePlanStatus>): LivePlanStatus => ({
   in_buy_zone: false, entry_retest: false, entry_retest_at: null, near_entry: false,
   stop_hit: false, target1_hit: false, target2_hit: false,
   stop_hit_at: null, target1_hit_at: null, target2_hit_at: null,
-  high_since_plan: 100, low_since_plan: 100, levels, ...over,
+  high_since_plan: 100, low_since_plan: 100, volume_surge_ratio: null, rvol_today: null,
+  breakout_confirmed: false, bar_is_bullish: false, volume_confirmed: false, levels, ...over,
 });
 const live = (plans: Record<string, Partial<LivePlanStatus> | null>): LiveData => ({
   checked_at: "2026-11-24T10:50+05:30", plan_date: "2026-11-23", last_bar: "2026-11-24T10:45+05:30",
