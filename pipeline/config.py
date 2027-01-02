@@ -64,6 +64,67 @@ TICKERS: list[tuple[str, str, str]] = [
     ("ULTRACEMCO", "UltraTech Cement", "Construction Materials"),
 ]
 
+# BSE Sensex constituents. The Dec 2026 review added Shriram Finance and removed Trent.
+# Symbols are the NSE-listed Yahoo symbols, so both universes use the same free data feed.
+SENSEX_TICKERS: list[tuple[str, str, str]] = [
+    ("ADANIPORTS", "Adani Ports & SEZ", "Services"),
+    ("ASIANPAINT", "Asian Paints", "Consumer Durables"),
+    ("AXISBANK", "Axis Bank", "Financial Services"),
+    ("BAJFINANCE", "Bajaj Finance", "Financial Services"),
+    ("BAJAJFINSV", "Bajaj Finserv", "Financial Services"),
+    ("BEL", "Bharat Electronics", "Capital Goods"),
+    ("BHARTIARTL", "Bharti Airtel", "Telecommunication"),
+    ("ETERNAL", "Eternal", "Consumer Services"),
+    ("HCLTECH", "HCL Technologies", "Information Technology"),
+    ("HDFCBANK", "HDFC Bank", "Financial Services"),
+    ("HINDUNILVR", "Hindustan Unilever", "FMCG"),
+    ("ICICIBANK", "ICICI Bank", "Financial Services"),
+    ("INDIGO", "InterGlobe Aviation", "Services"),
+    ("INFY", "Infosys", "Information Technology"),
+    ("ITC", "ITC", "FMCG"),
+    ("KOTAKBANK", "Kotak Mahindra Bank", "Financial Services"),
+    ("LT", "Larsen & Toubro", "Construction"),
+    ("M&M", "Mahindra & Mahindra", "Automobile"),
+    ("MARUTI", "Maruti Suzuki", "Automobile"),
+    ("NTPC", "NTPC", "Power"),
+    ("POWERGRID", "Power Grid Corp", "Power"),
+    ("RELIANCE", "Reliance Industries", "Oil, Gas & Fuels"),
+    ("SHRIRAMFIN", "Shriram Finance", "Financial Services"),
+    ("SBIN", "State Bank of India", "Financial Services"),
+    ("SUNPHARMA", "Sun Pharmaceutical", "Healthcare"),
+    ("TCS", "Tata Consultancy Services", "Information Technology"),
+    ("TATASTEEL", "Tata Steel", "Metals & Mining"),
+    ("TECHM", "Tech Mahindra", "Information Technology"),
+    ("TITAN", "Titan Company", "Consumer Durables"),
+    ("ULTRACEMCO", "UltraTech Cement", "Construction Materials"),
+]
+
+
+def ticker_universe() -> list[tuple[str, str, str, tuple[str, ...]]]:
+    """Return unique stocks with the index memberships that select them."""
+    combined: dict[str, tuple[str, str, list[str]]] = {}
+    for index_name, rows in (("Nifty 50", TICKERS), ("Sensex", SENSEX_TICKERS)):
+        for symbol, name, sector in rows:
+            if symbol in combined:
+                existing_name, existing_sector, memberships = combined[symbol]
+                if index_name not in memberships:
+                    memberships.append(index_name)
+                combined[symbol] = (existing_name, existing_sector, memberships)
+            else:
+                combined[symbol] = (name, sector, [index_name])
+    return [
+        (symbol, name, sector, tuple(memberships))
+        for symbol, (name, sector, memberships) in combined.items()
+    ]
+
+
+def universe_symbols() -> dict[str, list[str]]:
+    """Return selector membership lists; the combined list contains each symbol once."""
+    nifty = [symbol for symbol, _, _ in TICKERS]
+    sensex = [symbol for symbol, _, _ in SENSEX_TICKERS]
+    both = list(dict.fromkeys([*nifty, *sensex]))
+    return {"nifty50": nifty, "sensex": sensex, "both": both}
+
 INDEX_TICKER = "^NSEI"          # Nifty 50 index on Yahoo Finance
 YAHOO_SUFFIX = ".NS"            # NSE suffix on Yahoo Finance
 

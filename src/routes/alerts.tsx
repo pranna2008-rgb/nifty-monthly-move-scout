@@ -21,10 +21,10 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/alerts")({
   head: () => ({
     meta: [
-      { title: "Price alerts — Nifty 50 Monthly Mover Scanner" },
-      { name: "description", content: "Free browser alerts when a bullish Nifty 50 stock retests its entry or reaches its stop loss or targets, checked about every 15 minutes in market hours." },
-      { property: "og:title", content: "Price alerts — Nifty 50 Monthly Mover Scanner" },
-      { property: "og:description", content: "Browser notifications for entry, stop loss and target levels of bullish Nifty 50 stocks." },
+      { title: "Price alerts — Nifty 50 + Sensex Monthly Mover Scanner" },
+      { name: "description", content: "Free browser alerts when a bullish Nifty 50 or Sensex stock retests its entry or reaches its stop loss or targets, checked about every 15 minutes in market hours." },
+      { property: "og:title", content: "Price alerts — Nifty 50 + Sensex Monthly Mover Scanner" },
+      { property: "og:description", content: "Browser notifications for entry, stop loss and target levels across the unique Nifty 50 and Sensex stocks." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

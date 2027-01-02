@@ -5,9 +5,9 @@ import { SITE } from "@/config/site";
 export const Route = createFileRoute("/methodology")({
   head: () => ({
     meta: [
-      { title: "Methodology & limitations — Nifty 50 Monthly Mover Scanner" },
+      { title: "Methodology & limitations — Nifty 50 + Sensex Monthly Mover Scanner" },
       { name: "description", content: "Data sources, indicators, the logistic-regression model, walk-forward validation, the signal score and its limitations." },
-      { property: "og:title", content: "Methodology — Nifty 50 Monthly Mover Scanner" },
+      { property: "og:title", content: "Methodology — Nifty 50 + Sensex Monthly Mover Scanner" },
       { property: "og:description", content: "How the scanner works and what it cannot do." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -18,7 +18,8 @@ export const Route = createFileRoute("/methodology")({
 
 const SECTIONS: { title: string; body: string[] }[] = [
   { title: "Data", body: [
-    "About 10 years of daily open, high, low, close and volume for each Nifty 50 stock and the Nifty 50 index, from Yahoo Finance (free, .NS tickers).",
+    "About 10 years of daily open, high, low, close and volume for the unique stocks in the Nifty 50 and Sensex, plus the Nifty 50 index, from free Yahoo Finance data (.NS tickers).",
+    "The dashboard can show Nifty 50, Sensex, or both. A stock shared by both indices is analyzed once in the combined view; the editable lists are in pipeline/config.py.",
     "A GitHub Action refreshes everything once per trading day after the 3:30 PM IST close and saves JSON files the website reads. If the download fails, the previous day's data stays online.",
   ]},
   { title: "Indicators", body: [
@@ -29,7 +30,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     "A month's move is measured from its first trading-day close to its last close. We count how often it finished ≥ +2% or ≤ −2%, the average high-to-low range, and how the stock did in the same calendar month in earlier years.",
   ]},
   { title: "Model", body: [
-    "A multinomial logistic regression (scikit-learn), trained on all stocks together, estimates P(≥ +2%), P(≤ −2%) and P(within ±2%) for month-end. Inputs are the indicators above, month-to-date change, trading days left, distance to the ±2% lines in volatility units, past monthly behaviour and Nifty 50 context.",
+    "A multinomial logistic regression (scikit-learn), trained on all unique stocks together, estimates P(≥ +2%), P(≤ −2%) and P(within ±2%) for month-end. Inputs are the indicators above, month-to-date change, trading days left, distance to the ±2% lines in volatility units, past monthly behaviour and Nifty 50 context.",
     "Walk-forward validation: for each of the last 36 months the model is trained only on earlier months and tested on that month. Accuracy is compared with a naive baseline that always predicts the most common outcome.",
   ]},
   { title: "Signal score (−100 to +100)", body: [

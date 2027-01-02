@@ -1,15 +1,22 @@
-import type { Meta } from "@/lib/data";
+import type { Meta, SignalLabel, StockRow } from "@/lib/data";
 import { fixed, monthLong, pct, periodLabel, price, toneOf } from "@/lib/format";
 import { Stat } from "@/components/common/ui-bits";
 
-/** Headline strip: target month, days left, Nifty 50 context, signal breadth. */
-export function MarketContext({ meta }: { meta: Meta }) {
+/** Headline strip: target month, days left, Nifty market context, selected signal breadth. */
+export function MarketContext({ meta, stocks }: { meta: Meta; stocks: StockRow[] }) {
   const m = meta.market;
-  const c = m.counts;
-  const bull = (c["Strong Bullish"] ?? 0) + (c["Bullish"] ?? 0);
-  const bear = (c["Strong Bearish"] ?? 0) + (c["Bearish"] ?? 0);
-  const neutral = c["Neutral"] ?? 0;
-  const total = Math.max(1, bull + bear + neutral);
+  const counts: Record<SignalLabel, number> = {
+    "Strong Bullish": 0,
+    Bullish: 0,
+    Neutral: 0,
+    Bearish: 0,
+    "Strong Bearish": 0,
+  };
+  for (const stock of stocks) counts[stock.label] += 1;
+  const bull = counts["Strong Bullish"] + counts.Bullish;
+  const bear = counts["Strong Bearish"] + counts.Bearish;
+  const neutral = counts.Neutral;
+  const total = Math.max(1, stocks.length);
   const s = m.seasonality;
 
   return (
@@ -21,7 +28,7 @@ export function MarketContext({ meta }: { meta: Meta }) {
             {periodLabel(meta.target_month)}
           </div>
           <h1 className="mt-2 max-w-3xl font-display text-3xl font-semibold leading-tight sm:text-5xl">
-            Which Nifty 50 stocks could move <span className="text-primary">±2%</span> by month-end?
+            Which Nifty 50 or Sensex stocks could move <span className="text-primary">±2%</span> by month-end?
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base">
             {meta.trading_days_left} trading day{meta.trading_days_left === 1 ? "" : "s"} left in{" "}
@@ -44,9 +51,9 @@ export function MarketContext({ meta }: { meta: Meta }) {
             tone={toneOf(s.avg)}
             sub={`avg over ${s.n} yrs`}
           />
-          <Stat label="Above 50-DMA" value={`${m.breadth_above_50dma}/${meta.analysed}`} sub="stocks (breadth)" />
+          <Stat label="Stocks in view" value={stocks.length} sub="unique selected constituents" />
           <div className="min-w-0">
-            <div className="eyebrow">Signals</div>
+            <div className="eyebrow">Selected-universe signals</div>
             <div className="num mt-1 flex items-baseline gap-2 text-lg">
               <span className="text-bull">{bull}</span>
               <span className="text-muted-foreground">/</span>

@@ -263,10 +263,10 @@ def build_html(meta: dict, stocks: list[dict]) -> tuple[str, str]:
   <!-- Header -->
   <div style="text-align:center;margin-bottom:24px">
     <div style="display:inline-block;background:#0f172a;color:#fff;border-radius:6px;padding:3px 10px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px">Daily Report</div>
-    <h1 style="margin:0 0 4px;font-size:26px;font-weight:800;color:{C_TEXT}">Nifty 50 Monthly Mover Scout</h1>
+    <h1 style="margin:0 0 4px;font-size:26px;font-weight:800;color:{C_TEXT}">Nifty 50 + Sensex Monthly Mover Scanner</h1>
     <div style="color:{C_MUTED};font-size:13px">
       {today} &nbsp;&middot;&nbsp; Target month: <strong>{month}</strong>
-      &nbsp;&middot;&nbsp; {days} trading days left &nbsp;&middot;&nbsp; {analysed}/50 stocks analysed
+      &nbsp;&middot;&nbsp; {days} trading days left &nbsp;&middot;&nbsp; {analysed}/{meta.get('universe', analysed)} unique stocks analysed
     </div>
   </div>
 
@@ -289,7 +289,7 @@ def build_html(meta: dict, stocks: list[dict]) -> tuple[str, str]:
 
     # ---- plain text fallback ----
     lines = [
-        f"Nifty 50 Daily Scout — {today}",
+        f"Nifty 50 + Sensex Daily Scanner — {today}",
         "=" * 56,
         f"Nifty 50:  {_price(mkt_close)}  {_pct(mkt_1d)} today  {_pct(mkt_mtd)} MTD",
         f"Trend: {mkt_trend}  RSI: {_safe(mkt_rsi)}  Breadth above 50-DMA: {breadth}/50",
@@ -323,7 +323,7 @@ def build_html(meta: dict, stocks: list[dict]) -> tuple[str, str]:
     lines += [
         "",
         "Educational only — not investment advice.",
-        "Nifty 50 Monthly Mover Scanner",
+        "Nifty 50 + Sensex Monthly Mover Scanner",
     ]
     return html, "\n".join(lines)
 

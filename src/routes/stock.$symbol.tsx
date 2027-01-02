@@ -17,9 +17,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/stock/$symbol")({
   head: ({ params }) => ({
     meta: [
-      { title: `${params.symbol} — month-end move probabilities | Nifty 50 Mover Scanner` },
+      { title: `${params.symbol} — month-end move probabilities | Nifty + Sensex Scanner` },
       { name: "description", content: `Signal score, ±2% month-end probabilities, chart and plain-English explanation for ${params.symbol}.` },
-      { property: "og:title", content: `${params.symbol} — Nifty 50 Monthly Mover Scanner` },
+      { property: "og:title", content: `${params.symbol} — Nifty 50 + Sensex Monthly Mover Scanner` },
       { property: "og:description", content: `Why ${params.symbol} has its current signal, with chart, RSI, MACD and seasonality.` },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -50,11 +50,16 @@ function StockPage() {
       </Link>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="eyebrow">{s.sector} · prices as of {dateLabel(s.as_of)}</div>
+        <div className="eyebrow">{s.sector} · prices as of {dateLabel(s.as_of)}</div>
           <h1 className="mt-1 font-display text-3xl font-semibold sm:text-4xl">{s.name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <span className="num text-muted-foreground">NSE: {s.symbol}</span>
             <SignalBadge label={s.signal.label} />
+            {s.indices?.map((indexName) => (
+              <span key={indexName} className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
+                {indexName}
+              </span>
+            ))}
           </div>
         </div>
         <div className="text-right">

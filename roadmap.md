@@ -8,4 +8,4 @@
 - [x] Volume-confirmation algorithm: retest email fires only when bar volume >= 2x avg (VOLUME_SURGE_RATIO in config.py)
 - [x] Immediate email alert (via Resend API) when a bullish stock retests entry with volume confirmation
 - [x] Daily HTML digest email: market overview, all bullish stocks with trade plans, top 5 by score
-- [ ] True real-time/Pusher-style streaming: waiting for the user's free vs paid data choice
+- [x] Add Sensex constituents with a Nifty 50 / Sensex / both selector and deduplicate overlapping stocks

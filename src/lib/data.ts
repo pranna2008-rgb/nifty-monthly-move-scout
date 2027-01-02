@@ -120,6 +120,8 @@ export interface StockRow {
   slug: string;
   name: string;
   sector: string;
+  /** Indices this ticker belongs to; optional for older remotely hosted JSON. */
+  indices?: string[];
   price: Num;
   change_1d: Num;
   mtd: Num;
@@ -165,6 +167,8 @@ export interface StockDetail {
   slug: string;
   name: string;
   sector: string;
+  /** Indices this ticker belongs to; optional for older remotely hosted JSON. */
+  indices?: string[];
   price: Num;
   change_1d: Num;
   mtd: Num;
@@ -257,6 +261,14 @@ export interface Backtest {
   worst_bearish?: BacktestMiss[];
 }
 
+export type StockUniverse = "nifty50" | "sensex" | "both";
+
+export interface UniverseData {
+  nifty50: string[];
+  sensex: string[];
+  both: string[];
+}
+
 /** Fetch a JSON file, trying the primary data URL then the bundled fallback. */
 export async function fetchData<T>(path: string): Promise<T> {
   const bases = Array.from(new Set([DATA_BASE_URL, FALLBACK_DATA_URL]));
@@ -286,6 +298,12 @@ export const metaQuery = queryOptions({
 export const summaryQuery = queryOptions({
   queryKey: ["summary"],
   queryFn: () => fetchData<{ stocks: StockRow[] }>("summary.json"),
+  staleTime: STALE,
+});
+
+export const universesQuery = queryOptions({
+  queryKey: ["universes"],
+  queryFn: () => fetchData<UniverseData>("universes.json"),
   staleTime: STALE,
 });
 

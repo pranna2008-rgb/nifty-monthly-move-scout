@@ -1,7 +1,7 @@
 """
 Daily pipeline entry point:  python pipeline/build_data.py
 
-1. Download ~10 years of daily OHLCV for every Nifty 50 stock and the index (Yahoo Finance).
+1. Download ~10 years of daily OHLCV for every unique Nifty 50/Sensex stock and Nifty index (Yahoo Finance).
 2. Compute indicators, monthly stats, seasonality and relative strength.
 3. Walk-forward validate and fit the logistic-regression model; predict this month.
 4. Score every stock, explain the score, run the backtest.
@@ -96,7 +96,10 @@ def main() -> int:
     target_period = pd.Period(now_utc.astimezone(IST).date(), "M")
 
     # ---------------------------------------------------------------- 1. Download
-    meta_by_yahoo = {s + config.YAHOO_SUFFIX: (s, n, sec) for s, n, sec in config.TICKERS}
+    meta_by_yahoo = {
+        symbol + config.YAHOO_SUFFIX: (symbol, name, sector, indices)
+        for symbol, name, sector, indices in config.ticker_universe()
+    }
     tickers = list(meta_by_yahoo) + [config.INDEX_TICKER]
     data, failed = download_all(tickers)
     if config.INDEX_TICKER not in data:
@@ -121,7 +124,7 @@ def main() -> int:
     per_stock = {}
     all_samples = []
     for yt in ok_stocks:
-        sym, name, sector = meta_by_yahoo[yt]
+        sym, name, sector, indices = meta_by_yahoo[yt]
         try:
             ind = add_indicators(data[yt], idx_df["Close"])
             mt = month_table(ind)
@@ -131,7 +134,8 @@ def main() -> int:
             smp = build_samples(sym, ind, mt, exp, idx_feat, target_period)
             if smp.empty:
                 raise ValueError("no usable samples")
-            per_stock[sym] = dict(name=name, sector=sector, ind=ind, mt=mt, complete=complete, exp=exp, smp=smp)
+            per_stock[sym] = dict(name=name, sector=sector, indices=indices, ind=ind, mt=mt,
+                                  complete=complete, exp=exp, smp=smp)
             all_samples.append(smp)
         except Exception as exc:
             log.warning("Skipping %s: %s", sym, exc)
@@ -185,6 +189,7 @@ def main() -> int:
 
         row = {
             "symbol": sym, "slug": slug(sym), "name": st["name"], "sector": st["sector"],
+            "indices": list(st["indices"]),
             "price": last["Close"], "change_1d": last["Close"] / prev_close - 1,
             "mtd": r["mtd"], "p_up": r["p_up"], "p_down": r["p_down"], "p_flat": r["p_flat"],
             "p_move": r["p_up"] + r["p_down"], "score": sc["score"], "label": sc["label"],
@@ -201,7 +206,7 @@ def main() -> int:
 
         chart = ind.iloc[-config.CHART_DAYS:]
         stock_files[slug(sym)] = {
-            **{k: row[k] for k in ("symbol", "slug", "name", "sector", "price", "change_1d", "mtd",
+            **{k: row[k] for k in ("symbol", "slug", "name", "sector", "indices", "price", "change_1d", "mtd",
                                    "p_up", "p_down", "p_flat", "p_move", "trend")},
             "as_of": ind.index[-1],
             "signal": sc,
@@ -249,7 +254,7 @@ def main() -> int:
         "pre_month_forecast": bool(pre_month),
         "trading_days_left": int(live["days_left"].median()),
         "threshold": config.MOVE_THRESHOLD,
-        "universe": len(config.TICKERS),
+        "universe": len(meta_by_yahoo),
         "analysed": len(per_stock),
         "failed": sorted({t.replace(config.YAHOO_SUFFIX, "") for t in failed}),
         "history_years": config.HISTORY_YEARS,
@@ -277,6 +282,7 @@ def main() -> int:
     (tmp / "stocks").mkdir()
     (tmp / "meta.json").write_text(json.dumps(clean(meta), separators=(",", ":")))
     (tmp / "summary.json").write_text(json.dumps(clean({"stocks": summary_rows}), separators=(",", ":")))
+    (tmp / "universes.json").write_text(json.dumps(clean(config.universe_symbols()), separators=(",", ":")))
     (tmp / "backtest.json").write_text(json.dumps(clean(bt), separators=(",", ":")))
     for s, payload in stock_files.items():
         (tmp / "stocks" / f"{s}.json").write_text(json.dumps(clean(payload), separators=(",", ":")))

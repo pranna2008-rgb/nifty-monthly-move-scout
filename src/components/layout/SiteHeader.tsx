@@ -21,7 +21,10 @@ export function SiteHeader() {
             <Activity className="h-4 w-4" />
           </span>
           <span className="min-w-0 leading-tight">
-            <span className="block truncate font-display text-base font-semibold sm:text-lg">
+            <span className="block truncate font-display text-base font-semibold sm:hidden">
+              {SITE.shortName}
+            </span>
+            <span className="hidden truncate font-display text-base font-semibold sm:block sm:text-lg">
               {SITE.name}
             </span>
             <LastUpdated compact className="hidden sm:inline-flex" />

@@ -2,10 +2,10 @@
  * Site-wide settings. Edit here.
  */
 export const SITE = {
-  name: "Nifty 50 Monthly Mover Scanner",
-  shortName: "Mover Scanner",
+  name: "Nifty 50 + Sensex Monthly Mover Scanner",
+  shortName: "Nifty + Sensex Scanner",
   description:
-    "Free scanner that estimates which Nifty 50 stocks are likely to move at least 2% up or down by the end of the current month.",
+    "Free scanner that estimates which Nifty 50 and Sensex stocks may move at least 2% up or down by month-end.",
   disclaimer:
     "For educational purposes only. Not investment advice. Not SEBI-registered. Markets involve risk; past performance does not guarantee future results.",
 } as const;

@@ -46,6 +46,7 @@ export function EntryRetests({ stocks }: { stocks: StockRow[] }) {
   const rows = (live?.stocks ?? [])
     .filter(
       (s: LiveStock) =>
+        bySymbol.has(s.symbol) &&
         s.plan &&
         (s.plan.target2_hit ||
           s.plan.target1_hit ||
@@ -68,7 +69,7 @@ export function EntryRetests({ stocks }: { stocks: StockRow[] }) {
         <div className="flex items-start gap-3 border-b border-border p-4 text-sm text-muted-foreground">
           <Activity className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
           <p>
-            Live status for all bullish stocks with a trade plan today.{" "}
+            Live status for bullish stocks in the selected universe with a trade plan today.{" "}
             <strong className="font-medium text-foreground">Retesting now</strong> = price is back in the entry zone (VPA setup).{" "}
             <strong className="font-medium text-foreground">Retest done ↑</strong> = price retested the entry zone and bounced back above it.{" "}
             <strong className="font-medium text-foreground">In buy zone</strong> = price is at the entry zone for the first time.{" "}

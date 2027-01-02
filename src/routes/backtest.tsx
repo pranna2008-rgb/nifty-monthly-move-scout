@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/backtest")({
   head: () => ({
     meta: [
-      { title: "Backtest — Nifty 50 Monthly Mover Scanner" },
+      { title: "Backtest — Nifty 50 + Sensex Monthly Mover Scanner" },
       { name: "description", content: "How the scanner's signals would have performed in past months: win rates, average returns and the cases where it was wrong." },
-      { property: "og:title", content: "Backtest — Nifty 50 Monthly Mover Scanner" },
+      { property: "og:title", content: "Backtest — Nifty 50 + Sensex Monthly Mover Scanner" },
       { property: "og:description", content: "Out-of-sample win rates, returns and misses of past monthly signals." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -57,7 +57,7 @@ function BacktestPage() {
     month: periodLabel(m.month, true),
     "Top 5 bullish": +(m.equity.top5_bull * 100 - 100).toFixed(1),
     "Top 5 bearish": +(m.equity.top5_bear * 100 - 100).toFixed(1),
-    "All 50 (equal weight)": +(m.equity.universe * 100 - 100).toFixed(1),
+    "All unique stocks (equal weight)": +(m.equity.universe * 100 - 100).toFixed(1),
     "Nifty 50": +(m.equity.nifty * 100 - 100).toFixed(1),
   }));
 
@@ -119,7 +119,7 @@ function BacktestPage() {
               <Legend wrapperStyle={{ fontSize: 12 }} />
               <Line dataKey="Top 5 bullish" stroke="var(--bull)" dot={false} strokeWidth={2} />
               <Line dataKey="Top 5 bearish" stroke="var(--bear)" dot={false} strokeWidth={2} />
-              <Line dataKey="All 50 (equal weight)" stroke="var(--chart-2)" dot={false} />
+        <Line dataKey="All unique stocks (equal weight)" stroke="var(--chart-2)" dot={false} />
               <Line dataKey="Nifty 50" stroke="var(--chart-4)" dot={false} strokeDasharray="4 3" />
             </LineChart>
           </ResponsiveContainer>
